@@ -1,4 +1,4 @@
-import { createPublicKey, verify as cryptoVerify } from "crypto";
+import { createPublicKey, verify as cryptoVerify, type KeyObject } from "crypto";
 import type { PaymentCreateResult, PaymentOrderInput, PaymentProvider, PaymentWebhookResult } from "./types";
 
 // Monobank Acquiring API (https://api.monobank.ua/docs/acquiring.html).
@@ -67,17 +67,31 @@ async function fetchPublicKey(): Promise<string> {
   return key;
 }
 
+// Monobank віддає key як base64 від PEM-тексту; DER/spki лишаємо про запас.
+function importPublicKey(keyBase64: string): KeyObject {
+  const decoded = Buffer.from(keyBase64, "base64");
+  const text = decoded.toString("utf-8").trim();
+  if (text.startsWith("-----BEGIN")) {
+    return createPublicKey({ key: text, format: "pem" });
+  }
+  return createPublicKey({ key: decoded, format: "der", type: "spki" });
+}
+
 async function verifySignature(rawBody: Buffer, signatureBase64: string): Promise<boolean> {
   for (const forceRefresh of [false, true]) {
     if (forceRefresh || !cachedPublicKeyBase64) {
       cachedPublicKeyBase64 = await fetchPublicKey();
     }
 
-    const publicKey = createPublicKey({
-      key: Buffer.from(cachedPublicKeyBase64, "base64"),
-      format: "der",
-      type: "spki",
-    });
+    let publicKey: KeyObject;
+    try {
+      publicKey = importPublicKey(cachedPublicKeyBase64);
+    } catch (error) {
+      // Битий ключ в кеші не повинен блокувати другу спробу зі свіжим ключем.
+      if (forceRefresh) throw error;
+      cachedPublicKeyBase64 = null;
+      continue;
+    }
 
     const isValid = cryptoVerify("SHA256", rawBody, publicKey, Buffer.from(signatureBase64, "base64"));
     if (isValid) return true;

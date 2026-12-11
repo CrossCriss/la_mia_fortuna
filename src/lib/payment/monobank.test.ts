@@ -10,6 +10,11 @@ function publicKeyBase64(publicKey: KeyObject) {
   return (publicKey.export({ type: "spki", format: "der" }) as Buffer).toString("base64");
 }
 
+function publicKeyPemBase64(publicKey: KeyObject) {
+  const pem = publicKey.export({ type: "spki", format: "pem" }) as string;
+  return Buffer.from(pem, "utf-8").toString("base64");
+}
+
 function signBody(body: Buffer, privateKey: KeyObject) {
   return sign("SHA256", body, privateKey).toString("base64");
 }
@@ -41,6 +46,30 @@ describe("parseMonobankWebhook", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     process.env = { ...originalEnv };
+  });
+
+  it("приймає підпис, коли pubkey це base64 від PEM (формат Monobank)", async () => {
+    const { publicKey, privateKey } = makeKeyPair();
+    mockPubkeyFetch([publicKeyPemBase64(publicKey)]);
+    const body = makeBody({ invoiceId: "inv-pem", status: "success", reference: "LMF-9" });
+    const result = await parseMonobankWebhook(body, signBody(body, privateKey));
+    expect(result.orderNumber).toBe("LMF-9");
+  });
+
+  it("відхиляє невірний підпис при ключі у форматі PEM", async () => {
+    const { publicKey } = makeKeyPair();
+    const other = makeKeyPair();
+    mockPubkeyFetch([publicKeyPemBase64(publicKey)]);
+    const body = makeBody({ invoiceId: "inv-pem", status: "success", reference: "LMF-9" });
+    await expect(parseMonobankWebhook(body, signBody(body, other.privateKey))).rejects.toThrow("Невірний підпис");
+  });
+
+  it("битий закешований ключ не блокує другу спробу зі свіжим ключем", async () => {
+    const { publicKey, privateKey } = makeKeyPair();
+    mockPubkeyFetch(["bm90IGEga2V5", publicKeyPemBase64(publicKey)]);
+    const body = makeBody({ invoiceId: "inv-2", status: "success", reference: "LMF-2" });
+    const result = await parseMonobankWebhook(body, signBody(body, privateKey));
+    expect(result.orderNumber).toBe("LMF-2");
   });
 
   it("приймає вебхук з вірним підписом і розбирає поля", async () => {
