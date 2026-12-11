@@ -30,6 +30,8 @@ export interface NotifyOrder {
   attribution?: unknown;
   // Адресу не вдалося перевірити автоматично: у повідомленні додається попередження
   addressUnverified?: boolean;
+  // PAID: у повідомленні пишемо, що замовлення оплачено карткою
+  paymentStatus?: string;
 }
 
 function money(value: MoneyLike): string {
@@ -79,7 +81,11 @@ function formatItem(item: NotifyOrderItem, index: number): string {
 
 export function formatNewOrderMessage(order: NotifyOrder, adminUrl: string): string {
   const isCod = order.paymentMethod === "CASH_ON_DELIVERY";
-  const payment = isCod ? "Накладений платіж" : "Карткою онлайн, очікує оплату";
+  const payment = isCod
+    ? "Накладений платіж"
+    : order.paymentStatus === "PAID"
+      ? "Карткою онлайн, оплачено"
+      : "Карткою онлайн, очікує оплату";
 
   const city = clean(order.shippingCity);
   const warehouse = clean(order.shippingWarehouse);
@@ -111,10 +117,6 @@ export function formatNewOrderMessage(order: NotifyOrder, adminUrl: string): str
   lines.push("", `Замовлення в адмінці: ${adminUrl}`);
 
   return lines.join("\n");
-}
-
-export function formatPaidMessage(orderNumber: string, total: MoneyLike): string {
-  return `Замовлення ${orderNumber} оплачено карткою. Сума: ${money(total)}`;
 }
 
 let missingConfigWarned = false;

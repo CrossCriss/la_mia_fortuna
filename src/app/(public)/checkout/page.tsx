@@ -192,8 +192,7 @@ export default function CheckoutPage() {
       }
 
       const order: { orderNumber: string; paymentInit?: PaymentInit } = await response.json();
-      clear();
-
+      // Для оплати карткою кошик лишається до підтвердження оплати (чистить /thank-you).
       if (order.paymentInit?.kind === "redirect") {
         window.location.href = order.paymentInit.url;
         return;
@@ -203,6 +202,7 @@ export default function CheckoutPage() {
         return;
       }
 
+      clear();
       router.push(`/thank-you?order=${encodeURIComponent(order.orderNumber)}`);
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : "Сталася помилка");

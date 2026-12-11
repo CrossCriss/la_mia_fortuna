@@ -3,6 +3,7 @@ import { getPublicOrderSummary } from "@/lib/orders/public-order";
 import type { PublicOrderSummary } from "@/lib/orders/public-order";
 import { formatPrice } from "@/lib/format-price";
 import { SITE } from "@/lib/site-config";
+import { ClearCartOnMount } from "@/components/checkout/ClearCartOnMount";
 import { TrackPurchase } from "@/components/analytics/TrackPurchase";
 
 // Статус замовлення читається з БД при кожному відкритті (плюс звірка оплати Monobank).
@@ -79,6 +80,7 @@ export default async function ThankYouPage({
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 text-center">
+      {shouldTrackPurchase && <ClearCartOnMount />}
       {shouldTrackPurchase && (
         <TrackPurchase
           orderNumber={summary.orderNumber}
@@ -109,6 +111,12 @@ export default async function ThankYouPage({
             {SITE.phoneDisplay}
           </a>
         </p>
+      )}
+
+      {needsHelp && (
+        <Link href="/checkout" className="mt-4 inline-block text-sm text-accent underline">
+          Повернутися до оформлення
+        </Link>
       )}
 
       <ul className="mt-8 divide-y divide-neutral-200 border-y border-neutral-200 text-left text-sm">

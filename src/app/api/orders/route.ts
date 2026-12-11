@@ -254,8 +254,7 @@ export async function POST(request: Request) {
     );
   }
 
-  // Якщо рахунок створити не вдалося (502 вище), клієнт бачить помилку і
-  // замовлення лишається неоплаченим - сповіщення в такому випадку не шлемо.
-  await Promise.all([notifyNewOrder(), sendOrderEmail(order)]);
+  // Для оплати карткою Telegram і лист шлемо не тут, а коли оплата підтверджена
+  // (src/lib/orders/notify-paid-order.ts), щоб не сповіщати про неоплачені замовлення.
   return NextResponse.json({ ...order, paymentInit }, { status: 201 });
 }

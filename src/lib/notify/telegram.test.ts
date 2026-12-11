@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   formatAttribution,
   formatNewOrderMessage,
-  formatPaidMessage,
   resetTelegramWarningForTests,
   sendTelegramMessage,
   type NotifyOrder,
@@ -159,17 +158,6 @@ describe("formatAttribution", () => {
 
   it("порожні рядки з пробілів пропускаються", () => {
     expect(formatAttribution({ utm_source: "   ", utm_medium: "paid" })).toBe("paid");
-  });
-});
-
-describe("formatPaidMessage", () => {
-  it("містить номер і суму", () => {
-    const text = formatPaidMessage("LMF-TEST-0001", "3300.00");
-    expect(text).toContain("LMF-TEST-0001");
-    expect(text).toContain("3 300 ₴");
-    expect(text).toContain("оплачено");
-    expect(text).not.toMatch(/undefined|null/);
-    expect(text).not.toMatch(LONG_DASH);
   });
 });
 

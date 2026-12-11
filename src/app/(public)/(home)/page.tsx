@@ -32,10 +32,15 @@ async function getFeaturedCategorySections() {
       const where = buildProductWhereForCategory(category);
 
       // Спочатку ручний відбір (showOnHomepage), відсортований за останнім
-      // оновленням — без ручного порядку, як домовились. Якщо позначених
+      // оновленням - без ручного порядку, як домовились. Якщо позначених
       // менше 4, решту місць добираємо найновішими товарами категорії.
+      // Для "Новинок" закріплений товар з'являється навіть без позначки "Новинка".
+      const pinnedWhere =
+        category.kind === "NEW_ARRIVALS"
+          ? { showOnHomepage: true, isPublished: true }
+          : { ...where, showOnHomepage: true };
       const pinned = await prisma.product.findMany({
-        where: { ...where, showOnHomepage: true },
+        where: pinnedWhere,
         orderBy: { updatedAt: "desc" },
         take: 4,
         include: productInclude,
@@ -110,7 +115,7 @@ export default async function HomePage() {
   ]);
 
   // Головна показує 3 сезонні розділи (Зимове/Демісезонне/Літнє взуття) +
-  // плитку "Розпродаж" — topCategories вже саме ці 3 сезони (верхній
+  // плитку "Розпродаж" - topCategories вже саме ці 3 сезони (верхній
   // рівень каталогу), тому беремо їх прямо, без занурення в children.
   const homeCategoryTiles = [
     ...topCategories
@@ -136,7 +141,7 @@ export default async function HomePage() {
       />
 
       <div className="mx-auto max-w-6xl px-4 md:px-10">
-        {/* "Обирають цього сезону" — вище плиток категорій (запит клієнтки від 2026-11-07). */}
+        {/* "Обирають цього сезону" - вище плиток категорій (запит клієнтки від 2026-11-07). */}
         {featuredSections.map((section) => (
           <FeaturedCategorySection
             key={section.id}

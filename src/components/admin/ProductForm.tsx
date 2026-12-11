@@ -20,7 +20,7 @@ type ColorBlock = {
 const MAX_IMAGES = 6;
 
 // Групуємо "пласкі" варіанти (розмір+колір+залишок) з БД у блоки по кольору
-// — так їх і редагує адмінка (одна матриця розмірів на колір).
+// - так їх і редагує адмінка (одна матриця розмірів на колір).
 function buildInitialColorBlocks(variants: ProductFormValues["variants"]): ColorBlock[] {
   const byColor = new Map<string, Record<string, number>>();
   for (const variant of variants) {
@@ -149,7 +149,7 @@ export function ProductForm({
     uploadFiles(files);
   }
 
-  // Перетягування фото прямо з Telegram/Finder тощо — без обов'язкового
+  // Перетягування фото прямо з Telegram/Finder тощо - без обов'язкового
   // відкриття системного діалогу вибору файлу.
   function handleDragOver(event: React.DragEvent) {
     event.preventDefault();
@@ -239,7 +239,7 @@ export function ProductForm({
             onChange={(e) => updateField("categoryId", e.target.value)}
             className={inputClass(errors.categoryId)}
           >
-            <option value="">— оберіть категорію —</option>
+            <option value="">- оберіть категорію -</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.label}
@@ -336,8 +336,11 @@ export function ProductForm({
               checked={form.showOnHomepage}
               onChange={(e) => updateField("showOnHomepage", e.target.checked)}
             />
-            Закріпити на головній сторінці
+            Показати на головній
           </label>
+          <p className="text-xs text-neutral-500">
+            Товар з&apos;явиться першим у блоці «Новинки»
+          </p>
         </div>
       </section>
 
@@ -486,7 +489,7 @@ export function ProductForm({
         </div>
         <p className="mb-3 text-xs text-neutral-500">
           Для кожного кольору познач, які розміри зараз є в наявності. Точного обліку кількості
-          пар немає — лише «є» чи «немає»; розмір без галочки на сайті буде показано закресленим.
+          пар немає - лише «є» чи «немає»; розмір без галочки на сайті буде показано закресленим.
         </p>
         {errors.variants && <p className="mb-2 text-xs text-red-600">{errors.variants}</p>}
 
@@ -564,7 +567,7 @@ export function ProductForm({
           })}
           {colorBlocks.length === 0 && (
             <p className="rounded-lg border border-dashed border-neutral-300 px-3 py-6 text-center text-sm text-neutral-400">
-              Кольорів ще немає — натисніть «+ Додати колір».
+              Кольорів ще немає - натисніть «+ Додати колір».
             </p>
           )}
         </div>
