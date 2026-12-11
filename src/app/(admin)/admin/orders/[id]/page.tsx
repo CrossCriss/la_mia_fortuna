@@ -5,6 +5,7 @@ import { formatAttribution } from "@/lib/notify/telegram";
 import { OrderStatusControl } from "@/components/admin/OrderStatusControl";
 import { BlockPhoneButton } from "@/components/admin/BlockPhoneButton";
 import { normalizeUaPhone } from "@/lib/phone";
+import { AdminBackLink } from "@/components/admin/AdminBackLink";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,7 @@ export default async function AdminOrderDetailPage({
 
   return (
     <div>
+      <AdminBackLink href="/admin/orders" label="До списку замовлень" />
       <h1 className="text-2xl font-semibold">Замовлення {order.orderNumber}</h1>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_320px]">

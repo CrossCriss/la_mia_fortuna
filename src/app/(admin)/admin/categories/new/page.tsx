@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { CategoryForm } from "@/components/admin/CategoryForm";
+import { AdminBackLink } from "@/components/admin/AdminBackLink";
 
 export const dynamic = "force-dynamic";
 
@@ -11,6 +12,7 @@ export default async function NewCategoryPage() {
 
   return (
     <div>
+      <AdminBackLink href="/admin/categories" label="До списку категорій" />
       <h1 className="text-2xl font-semibold">Нова категорія</h1>
       <div className="mt-6">
         <CategoryForm

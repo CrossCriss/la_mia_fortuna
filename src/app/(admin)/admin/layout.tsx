@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { AdminLogoutButton } from "@/components/admin/AdminLogoutButton";
 import { AdminMobileNav } from "@/components/admin/AdminMobileNav";
+import { AdminNavTracker } from "@/components/admin/AdminNavTracker";
 
 const ADMIN_NAV = [
   { href: "/admin", label: "Огляд" },
@@ -22,6 +24,9 @@ export default function AdminLayout({
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-neutral-50 text-neutral-900 md:flex-row">
+      <Suspense fallback={null}>
+        <AdminNavTracker />
+      </Suspense>
       <aside className="hidden w-56 shrink-0 border-r border-neutral-200 bg-white p-4 md:block">
         <p className="mb-4 font-semibold">Адмінка</p>
         <nav className="flex flex-col gap-2 text-sm">

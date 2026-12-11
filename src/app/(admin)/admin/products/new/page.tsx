@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { getCategoryOptions } from "@/lib/admin/category-options";
+import { AdminBackLink } from "@/components/admin/AdminBackLink";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export default async function AdminNewProductPage() {
 
   return (
     <div>
+      <AdminBackLink href="/admin/products" label="До списку товарів" />
       <h1 className="text-2xl font-semibold">Новий товар</h1>
       <div className="mt-6">
         <ProductForm
