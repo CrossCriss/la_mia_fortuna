@@ -6,6 +6,7 @@ import {
   sendTelegramMessage,
   type NotifyOrder,
 } from "./telegram";
+import { getWebhookUrl } from "@/lib/telegram/webhook-config";
 
 const FAKE_TOKEN = "123456:fake-token";
 // Довгі тире (en/em) збираємо з кодів, щоб не вживати їх у вихідному коді.
@@ -247,5 +248,64 @@ describe("sendTelegramMessage: розмітка", () => {
     expect(body).not.toHaveProperty("parse_mode");
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
+  });
+});
+
+describe("sendTelegramMessage: кнопки замовлення", () => {
+  const order = { id: "ord1", status: "NEW" };
+  const SITE = "https://shop.example.com";
+  let webhook: () => Promise<Response>;
+  let edit: () => Promise<Response>;
+  const fetchMock = vi.fn(async (url: string, _init: { body: string }) => {
+    if (url.endsWith("/getWebhookInfo")) return webhook();
+    if (url.endsWith("/editMessageReplyMarkup")) return edit();
+    return new Response(JSON.stringify({ ok: true, result: { message_id: 77 } }), { status: 200 });
+  });
+  const ok = (result: unknown) => async () => new Response(JSON.stringify({ ok: true, result }), { status: 200 });
+  const called = (method: string) => fetchMock.mock.calls.filter(([url]) => url.endsWith(`/${method}`));
+
+  beforeEach(() => {
+    fetchMock.mockClear();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", FAKE_TOKEN);
+    vi.stubEnv("TELEGRAM_CHAT_ID", FAKE_CHAT);
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", SITE);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    webhook = async () => ok({ url: getWebhookUrl() })();
+    edit = ok(true);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it("додає кнопки, коли webhook увімкнено", async () => {
+    await sendTelegramMessage("x", { order });
+
+    expect(called("sendMessage")).toHaveLength(1);
+    const body = JSON.parse(called("editMessageReplyMarkup")[0][1].body);
+    expect(body).toMatchObject({ chat_id: FAKE_CHAT, message_id: 77 });
+    expect(body.reply_markup.inline_keyboard[0][0].callback_data).toBe("o:c:ord1");
+  });
+
+  it.each([
+    ["webhook вимкнено", ok({ url: "" }), ok(true)],
+    ["таймаут getWebhookInfo", async () => Promise.reject(new Error(`timeout ${FAKE_TOKEN}`)), ok(true)],
+    ["помилка editMessageReplyMarkup", null, async () => Promise.reject(new Error(`fail ${FAKE_TOKEN}`))],
+  ])("%s: один sendMessage, без винятків і токена в логах", async (_name, webhookReply, editReply) => {
+    if (webhookReply) webhook = webhookReply;
+    edit = editReply;
+
+    await expect(sendTelegramMessage("x", { order })).resolves.toBeUndefined();
+
+    expect(called("sendMessage")).toHaveLength(1);
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain(FAKE_TOKEN);
+  });
+
+  it("для статусу без кнопок webhook не перевіряється", async () => {
+    await sendTelegramMessage("x", { order: { id: "ord1", status: "CANCELED" } });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

@@ -15,7 +15,9 @@ export async function notifyPaidCardOrder(orderId: string): Promise<void> {
       return;
     }
     await Promise.all([
-      sendTelegramMessage(formatNewOrderMessage(order, `${getSiteUrl()}/admin/orders/${order.id}`)),
+      sendTelegramMessage(formatNewOrderMessage(order, `${getSiteUrl()}/admin/orders/${order.id}`), {
+        order: { id: order.id, status: order.status },
+      }),
       sendOrderEmail(order),
     ]);
   } catch (error) {

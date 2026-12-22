@@ -76,4 +76,10 @@ describe("notifyPaidCardOrder", () => {
     await notifyPaidCardOrder("ord1");
     expect(mocks.sendTelegram.mock.calls[0][0]).toContain("оплачено");
   });
+
+  it("передає id і поточний статус для кнопок", async () => {
+    mocks.findUnique.mockResolvedValue({ ...baseOrder, status: "CONFIRMED" });
+    await notifyPaidCardOrder("ord1");
+    expect(mocks.sendTelegram.mock.calls[0][1]).toEqual({ order: { id: "ord1", status: "CONFIRMED" } });
+  });
 });

@@ -1,4 +1,7 @@
 import { formatPrice } from "@/lib/format-price";
+import { callTelegram } from "@/lib/telegram/bot-api";
+import { buildOrderKeyboard } from "@/lib/telegram/order-keyboard";
+import { isWebhookEnabled } from "@/lib/telegram/webhook-config";
 
 // Сповіщення власниці магазину в Telegram. Повідомлення йдуть в окрему
 // Telegram-групу клієнтки: TELEGRAM_CHAT_ID - це ідентифікатор групи
@@ -121,9 +124,16 @@ export function formatNewOrderMessage(order: NotifyOrder, adminUrl: string): str
 
 let missingConfigWarned = false;
 
+const KEYBOARD_TIMEOUT_MS = 1500;
+
+export interface SendTelegramOptions {
+  // Замовлення, під повідомленням про яке потрібні кнопки статусу
+  order?: { id: string; status: string };
+}
+
 // Ніколи не кидає виняток: збій сповіщення не повинен ламати оформлення
 // замовлення чи обробку вебхука. Токен і URL з токеном у логи не потрапляють.
-export async function sendTelegramMessage(text: string): Promise<void> {
+export async function sendTelegramMessage(text: string, options?: SendTelegramOptions): Promise<void> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
 
@@ -135,6 +145,35 @@ export async function sendTelegramMessage(text: string): Promise<void> {
     return;
   }
 
+  const order = options?.order;
+  const keyboard = order ? buildOrderKeyboard(order.id, order.status) : null;
+  if (!keyboard || keyboard.inline_keyboard.length === 0) {
+    await postMessage(token, chatId, text, false);
+    return;
+  }
+
+  // Спершу звичайний текст (паралельно з перевіркою webhook), кнопки другим кроком.
+  const [messageId, enabled] = await Promise.all([
+    postMessage(token, chatId, text, true),
+    isWebhookEnabled({ timeoutMs: KEYBOARD_TIMEOUT_MS }).catch(() => false),
+  ]);
+  if (!messageId || !enabled) return;
+
+  // callTelegram не кидає і сам логує збої без токена.
+  await callTelegram(
+    "editMessageReplyMarkup",
+    { chat_id: chatId, message_id: messageId, reply_markup: keyboard },
+    { timeoutMs: KEYBOARD_TIMEOUT_MS }
+  );
+}
+
+// Повертає message_id, якщо він потрібен і Telegram його віддав. Не кидає.
+async function postMessage(
+  token: string,
+  chatId: string,
+  text: string,
+  needId: boolean
+): Promise<number | null> {
   try {
     const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
@@ -145,10 +184,15 @@ export async function sendTelegramMessage(text: string): Promise<void> {
 
     if (!response.ok) {
       console.error(`Telegram: не вдалося надіслати повідомлення, статус ${response.status}`);
+      return null;
     }
+    if (!needId) return null;
+    const body = await response.json();
+    return typeof body?.result?.message_id === "number" ? body.result.message_id : null;
   } catch (error) {
     const message = error instanceof Error ? error.message : "невідома помилка";
     console.error(`Telegram: помилка надсилання повідомлення: ${message.split(token).join("***")}`);
+    return null;
   }
 }
 

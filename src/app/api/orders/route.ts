@@ -229,7 +229,9 @@ export async function POST(request: Request) {
   // Сповіщення в Telegram-групу клієнтки. await обов'язковий: на serverless
   // незавершений запит обривається після відповіді. sendTelegramMessage не кидає.
   const notifyNewOrder = () =>
-    sendTelegramMessage(formatNewOrderMessage(order, `${getSiteUrl()}/admin/orders/${order.id}`));
+    sendTelegramMessage(formatNewOrderMessage(order, `${getSiteUrl()}/admin/orders/${order.id}`), {
+      order: { id: order.id, status: order.status },
+    });
 
   if (!isOnlineCard) {
     await Promise.all([notifyNewOrder(), sendOrderEmail(order)]);

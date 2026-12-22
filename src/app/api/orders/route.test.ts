@@ -60,7 +60,7 @@ vi.mock("@/lib/email-domain", () => ({ checkEmailDomain: async () => "ok" }));
 
 import { POST } from "./route";
 
-const order = { id: "o1", orderNumber: "LMF-1", total: 1000, items: [] };
+const order = { id: "o1", orderNumber: "LMF-1", status: "NEW", total: 1000, items: [] };
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -88,6 +88,7 @@ describe("POST /api/orders", () => {
     const res = await POST(req());
     expect(res.status).toBe(201);
     expect(mocks.sendTelegram).toHaveBeenCalledTimes(1);
+    expect(mocks.sendTelegram).toHaveBeenCalledWith("msg", { order: { id: "o1", status: "NEW" } });
     expect(mocks.sendEmail).toHaveBeenCalledTimes(1);
   });
 });
