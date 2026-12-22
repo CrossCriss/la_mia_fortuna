@@ -4,7 +4,7 @@
 
 export const SITE = {
   name: "La Mia Fortuna Shoes",
-  description: "Жіноче взуття з натуральної шкіри. Власне виробництво, Харків, 15 років досвіду.",
+  description: "Жіноче взуття високої якості на кожен сезон. Широкий асортимент, 15 років досвіду.",
   phoneDisplay: "066 790 10 44",
   phoneHref: "tel:+380667901044",
   viberUrl: "viber://chat?number=%2B380667901044",

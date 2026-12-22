@@ -1,3 +1,5 @@
+import { SITE } from "@/lib/site-config";
+
 export function SizeHelpBanner() {
   return (
     <section className="bg-surface-dark px-4 py-14 text-background md:px-10">
@@ -15,7 +17,7 @@ export function SizeHelpBanner() {
           </p>
         </div>
         <a
-          href="https://t.me"
+          href={SITE.telegramUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex min-h-[52px] items-center bg-background px-8 text-[15px] font-semibold text-ink hover:bg-surface"

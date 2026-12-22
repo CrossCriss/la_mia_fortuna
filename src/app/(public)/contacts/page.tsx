@@ -27,7 +27,7 @@ export default function ContactsPage() {
           <dd>{SITE.instagramHandle}</dd>
         </div>
         <div>
-          <dt className="font-medium text-ink">Виробництво</dt>
+          <dt className="font-medium text-ink">Місто</dt>
           <dd>Харків</dd>
         </div>
       </dl>

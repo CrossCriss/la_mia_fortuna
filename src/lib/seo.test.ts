@@ -58,7 +58,7 @@ describe("buildProductDescription", () => {
   it("treats whitespace-only strings as missing", () => {
     const result = buildProductDescription({ name: "Балетки", seoDescription: "   \n ", description: "  " });
     expect(result).toContain("Балетки");
-    expect(result).toContain("власне виробництво");
+    expect(result).toContain("висока якість");
   });
 
   it("truncates long descriptions", () => {

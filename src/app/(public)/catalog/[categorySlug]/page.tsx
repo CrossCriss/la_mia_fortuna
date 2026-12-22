@@ -33,7 +33,7 @@ export async function generateMetadata({
   if (!category) return {};
   return {
     title: category.name,
-    description: `${category.name} - La Mia Fortuna Shoes. Жіноче взуття з натуральної шкіри, доставка по Україні.`,
+    description: `${category.name} - La Mia Fortuna Shoes. Жіноче взуття високої якості, доставка по Україні.`,
     alternates: { canonical: `/catalog/${category.slug}` },
   };
 }

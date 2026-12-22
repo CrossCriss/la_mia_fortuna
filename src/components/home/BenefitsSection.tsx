@@ -1,11 +1,11 @@
 const BENEFITS = [
   {
-    title: "Власне виробництво",
-    text: "Взуття шиють на фабриці в Харкові, тому ціна чесна, а якість під контролем.",
+    title: "Широкий асортимент",
+    text: "Моделі на кожен сезон: від кросівок і туфель до черевиків, чобіт і босоніжок.",
   },
   {
-    title: "Натуральна шкіра",
-    text: "Зовні шкіра, всередині тепле хутро. Взуття, в якому комфортно всю зиму.",
+    title: "Висока якість",
+    text: "Особисто приміряємо взуття, оцінюємо зручність, посадку та комфорт.",
   },
   {
     title: "Швидка відправка",
@@ -21,7 +21,7 @@ export function BenefitsSection() {
   return (
     <section className="py-12">
       <h2 className="max-w-xl font-display text-[32px] font-semibold leading-[1.05] text-ink md:text-[42px]">
-        Чому дівчата повертаються до нас
+        Чому дівчата обирають нас
       </h2>
       <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {BENEFITS.map((benefit) => (

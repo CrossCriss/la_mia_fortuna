@@ -1,12 +1,12 @@
 import { prisma } from "@/lib/prisma";
-import { DeleteButton } from "@/components/admin/DeleteButton";
+import { DeleteColorButton } from "@/components/admin/DeleteColorButton";
 import { AddColorForm } from "@/components/admin/AddColorForm";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminColorsPage() {
   const colors = await prisma.color.findMany({
-    include: { _count: { select: { variants: true } } },
+    include: { variants: { select: { productId: true } } },
     orderBy: { name: "asc" },
   });
 
@@ -42,12 +42,11 @@ export default async function AdminColorsPage() {
                   />
                 </td>
                 <td className="px-4 py-2 font-medium text-neutral-900">{color.name}</td>
-                <td className="px-4 py-2 text-neutral-500">{color._count.variants}</td>
+                <td className="px-4 py-2 text-neutral-500">
+                  {new Set(color.variants.map((v) => v.productId)).size}
+                </td>
                 <td className="px-4 py-2 text-right">
-                  <DeleteButton
-                    url={`/api/admin/colors/${color.id}`}
-                    confirmMessage={`Видалити колір "${color.name}"?`}
-                  />
+                  <DeleteColorButton colorId={color.id} />
                 </td>
               </tr>
             ))}

@@ -43,8 +43,8 @@ export async function Header() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-1 bg-surface-dark px-6 py-2.5 text-center text-xs font-semibold tracking-wide text-background">
-        <span>Власне виробництво, Харків</span>
-        <span>Натуральна шкіра</span>
+        <span>Широкий асортимент</span>
+        <span>Висока якість</span>
         <span>Швидка відправка по Україні</span>
       </div>
       <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur">

@@ -75,9 +75,17 @@ export function ProductCard({
   const [sizeError, setSizeError] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
 
+  // Без розмірів беремо перший варіант з залишком (а не variants[0], який може бути без наявності).
+  const inStockVariant = useMemo(
+    () => variants.find((variant) => variant.stock > 0),
+    [variants]
+  );
+
   const activeVariant = hasSizeOptions
     ? sizeOptions.find((variant) => variant.size === selectedSize)
-    : variants[0];
+    : inStockVariant;
+
+  const canBuy = hasSizeOptions ? Boolean(firstInStock) : Boolean(inStockVariant);
 
   function handleSizeSelect(event: React.MouseEvent, size: string) {
     event.preventDefault();
@@ -210,9 +218,15 @@ export function ProductCard({
         <button
           type="button"
           onClick={handleAddToCart}
-          className="mt-1 w-full rounded-full bg-accent py-2 text-xs font-bold text-white transition duration-150 ease-out hover:bg-accent-dark"
+          disabled={!canBuy}
+          className={cn(
+            "mt-1 w-full rounded-full py-2 text-xs font-bold transition duration-150 ease-out",
+            canBuy
+              ? "bg-accent text-white hover:bg-accent-dark"
+              : "cursor-not-allowed bg-ink/10 text-ink/30"
+          )}
         >
-          {justAdded ? "Додано ✓" : "Додати в кошик"}
+          {!canBuy ? "Немає в наявності" : justAdded ? "Додано ✓" : "Додати в кошик"}
         </button>
       </div>
     </Link>

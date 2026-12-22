@@ -57,7 +57,7 @@ export async function Footer() {
             FORTUNA
           </div>
           <p className="mt-3 max-w-[260px] text-sm leading-relaxed">
-            Жіноче взуття з любов&apos;ю. Власне виробництво, натуральна шкіра, 15 років досвіду.
+            Жіноче взуття з любов&apos;ю. Широкий асортимент, висока якість, 15 років досвіду.
           </p>
         </div>
 

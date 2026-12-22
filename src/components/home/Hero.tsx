@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
 import { isOptimizableImage } from "@/lib/image";
+import { SITE } from "@/lib/site-config";
 
 const STATS = [
   { value: "15 років", label: "досвіду в продажах" },
@@ -31,11 +32,11 @@ export function Hero({
             {seasonalLabel ? `Нова колекція · ${seasonalLabel}` : "Нова колекція"}
           </span>
           <h1 className="mt-5 font-display text-[44px] font-semibold leading-[1.02] text-ink md:text-[64px] lg:text-[76px]">
-            Взуття з натуральної шкіри, зроблене з любов&apos;ю
+            Взуття високої якості, підібране з любов&apos;ю
           </h1>
           <p className="mt-5 max-w-[520px] text-lg text-ink-soft">
-            Власне виробництво в Харкові і 15 років досвіду. Тепле хутро всередині, комфорт з
-            першого кроку, розміри 36 до 41.
+            15 років досвіду і широкий асортимент на кожен сезон. Особисто приміряємо моделі та
+            допомагаємо підібрати розмір.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
@@ -45,7 +46,7 @@ export function Hero({
               Дивитись колекцію
             </Link>
             <a
-              href="https://t.me"
+              href={SITE.telegramUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[52px] items-center border border-ink px-8 text-[15px] font-semibold tracking-wide text-ink hover:bg-ink hover:text-background"

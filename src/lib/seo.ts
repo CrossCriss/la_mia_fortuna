@@ -37,7 +37,7 @@ export function buildProductDescription(input: {
     ? input.seoDescription
     : isFilled(input.description)
       ? input.description
-      : `${input.name} - жіноче взуття La Mia Fortuna Shoes. Натуральна шкіра, власне виробництво, доставка Новою Поштою.`;
+      : `${input.name} - жіноче взуття La Mia Fortuna Shoes. Широкий асортимент, висока якість, доставка Новою Поштою.`;
   return truncateDescription(source);
 }
 
