@@ -50,7 +50,7 @@ export default async function AdminOrdersPage({
         <a
           href={status ? `/api/admin/orders/export?status=${status}` : "/api/admin/orders/export"}
           download
-          className="rounded-full border border-neutral-300 px-3 py-1 text-sm text-neutral-600 hover:border-neutral-400"
+          className="flex min-h-10 items-center rounded-full border border-neutral-300 px-3 py-1 text-sm text-neutral-600 hover:border-neutral-400 md:block md:min-h-0"
         >
           Завантажити CSV
         </a>
@@ -68,9 +68,9 @@ export default async function AdminOrdersPage({
         ))}
       </div>
 
-      <div className="mt-6 overflow-x-auto rounded-lg border border-neutral-200 bg-white">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-neutral-200 bg-neutral-50 text-neutral-500">
+      <div className="mt-6 rounded-lg border border-neutral-200 bg-white md:overflow-x-auto">
+        <table className="block w-full text-left text-sm md:table">
+          <thead className="hidden border-b border-neutral-200 bg-neutral-50 text-neutral-500 md:table-header-group">
             <tr>
               <th className="px-4 py-2 font-medium">№</th>
               <th className="px-4 py-2 font-medium">Клієнт</th>
@@ -82,17 +82,17 @@ export default async function AdminOrdersPage({
               <th className="px-4 py-2" />
             </tr>
           </thead>
-          <tbody>
+          <tbody className="block md:table-row-group">
             {orders.map((order) => (
-              <tr key={order.id} className="border-b border-neutral-100 last:border-0">
-                <td className="px-4 py-2 font-medium text-neutral-900">{order.orderNumber}</td>
-                <td className="px-4 py-2 text-neutral-600">{order.customerName}</td>
-                <td className="px-4 py-2 text-neutral-500">{order.phone}</td>
-                <td className="px-4 py-2 text-neutral-500">
+              <tr key={order.id} className="grid grid-cols-2 items-center gap-x-3 gap-y-1 border-b border-neutral-100 p-4 last:border-0 md:table-row md:p-0">
+                <td className="order-1 min-w-0 break-words font-medium text-neutral-900 md:table-cell md:px-4 md:py-2">{order.orderNumber}</td>
+                <td className="order-3 col-span-2 min-w-0 break-words text-neutral-600 md:table-cell md:px-4 md:py-2">{order.customerName}</td>
+                <td className="order-4 col-span-2 min-w-0 break-words text-neutral-500 md:table-cell md:px-4 md:py-2">{order.phone}</td>
+                <td className="order-6 min-w-0 justify-self-end break-words text-right text-neutral-500 md:table-cell md:px-4 md:py-2 md:text-left">
                   {PAYMENT_METHOD_LABELS[order.paymentMethod]}
                 </td>
-                <td className="px-4 py-2 text-neutral-900">{formatPrice(Number(order.total))}</td>
-                <td className="px-4 py-2">
+                <td className="order-5 min-w-0 text-neutral-900 md:table-cell md:px-4 md:py-2">{formatPrice(Number(order.total))}</td>
+                <td className="order-2 justify-self-end md:table-cell md:px-4 md:py-2">
                   <span
                     className={cn(
                       "rounded-full px-2 py-0.5 text-xs font-medium",
@@ -102,15 +102,15 @@ export default async function AdminOrdersPage({
                     {STATUS_LABELS[order.status]}
                   </span>
                 </td>
-                <td className="px-4 py-2 text-neutral-500">
+                <td className="order-7 min-w-0 text-neutral-500 md:table-cell md:px-4 md:py-2">
                   {new Intl.DateTimeFormat("uk-UA", { dateStyle: "short", timeStyle: "short" }).format(
                     order.createdAt
                   )}
                 </td>
-                <td className="px-4 py-2 text-right">
+                <td className="order-8 justify-self-end text-right md:table-cell md:px-4 md:py-2">
                   <Link
                     href={`/admin/orders/${order.id}`}
-                    className="text-sm text-neutral-600 hover:underline"
+                    className="inline-flex min-h-10 items-center text-sm text-neutral-600 hover:underline md:inline md:min-h-0"
                   >
                     Деталі
                   </Link>
@@ -118,8 +118,8 @@ export default async function AdminOrdersPage({
               </tr>
             ))}
             {orders.length === 0 && (
-              <tr>
-                <td colSpan={8} className="px-4 py-6 text-center text-neutral-400">
+              <tr className="block md:table-row">
+                <td colSpan={8} className="block px-4 py-6 text-center text-neutral-400 md:table-cell">
                   Замовлень ще немає.
                 </td>
               </tr>
@@ -136,7 +136,7 @@ function FilterLink({ label, href, active }: { label: string; href: string; acti
     <Link
       href={href}
       className={cn(
-        "rounded-full border px-3 py-1 text-sm",
+        "flex min-h-10 items-center rounded-full border px-3 py-1 text-sm md:block md:min-h-0",
         active
           ? "border-neutral-900 bg-neutral-900 text-white"
           : "border-neutral-300 text-neutral-600 hover:border-neutral-400"
