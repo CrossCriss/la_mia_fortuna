@@ -51,7 +51,7 @@ export function formatOrderEmail(order: OrderEmailData): { subject: string; html
   const thanks = "Дякуємо за замовлення! Ми зв'яжемося з вами, щоб підтвердити його.";
   const payment =
     order.paymentMethod === "CASH_ON_DELIVERY"
-      ? "Накладений платіж (оплата при отриманні у відділенні Нової Пошти)"
+      ? "Накладений платіж (передоплата від 300 грн, решта при отриманні у відділенні Нової Пошти)"
       : "Оплата карткою онлайн";
   const place = [clean(order.shippingCity), clean(order.shippingWarehouse)].filter(Boolean).join(", ");
   const delivery = place ? `Нова Пошта: ${place}` : "Нова Пошта";
