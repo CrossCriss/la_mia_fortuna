@@ -25,7 +25,7 @@ export function BenefitsSection() {
   return (
     <section className="py-12">
       <h2 className="max-w-xl font-display text-[32px] font-semibold leading-[1.05] text-ink md:text-[42px]">
-        Чому дівчата обирають нас ❤
+        Чому дівчата обирають нас? ❤
       </h2>
       <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
         {BENEFITS.map((benefit) => (
