@@ -358,3 +358,18 @@ model BlockedPhone {
   reason    String?
   createdAt DateTime @default(now())
 }
+
+// ---------------------------------------------------------------------------
+// Бот у Telegram
+// ---------------------------------------------------------------------------
+
+// Стан діалогу з ботом: один рядок на пару (чат, користувач).
+model TelegramDialog {
+  chatId    String
+  userId    String
+  data      Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([chatId, userId])
+}

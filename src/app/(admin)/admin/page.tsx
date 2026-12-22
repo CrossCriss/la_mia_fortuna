@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TelegramBotControl } from "@/components/admin/TelegramBotControl";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ export default async function AdminDashboardPage() {
           </Link>
         ))}
       </div>
+      <TelegramBotControl />
     </div>
   );
 }

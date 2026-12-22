@@ -1,35 +1,23 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import {
+  isProductImageStorageConfigured,
+  uploadProductImage,
+} from "@/lib/admin/product-image-storage";
 
 export const dynamic = "force-dynamic";
 
-const BUCKET = "product-images";
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 МБ
+const ERRORS = {
+  not_configured: "Завантаження фото не налаштовано: відсутні SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY",
+  unsupported_type: "Підтримуються фото у форматі JPG, PNG або WebP",
+  too_large: "Файл більший за 5 МБ",
+};
 
-// Дозволені формати і відповідні розширення. Розширення беремо з MIME-типу,
-// а не з імені файлу (ім'я може бути будь-яким).
-const EXTENSION_BY_MIME = new Map<string, string>([
-  ["image/jpeg", "jpg"],
-  ["image/png", "png"],
-  ["image/webp", "webp"],
-]);
-
-function getSupabaseAdmin() {
-  const url = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) return null;
-  return createClient(url, serviceKey, { auth: { persistSession: false } });
-}
-
-// POST /api/admin/upload — завантажує фото товару в Supabase Storage,
+// POST /api/admin/upload - завантажує фото товару в Supabase Storage,
 // повертає публічний URL, який далі зберігається в ProductImage.url.
 export async function POST(request: Request) {
-  const supabase = getSupabaseAdmin();
-  if (!supabase) {
-    return NextResponse.json(
-      { error: "Завантаження фото не налаштовано: відсутні SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY" },
-      { status: 500 }
-    );
+  // Перевіряємо до читання тіла запиту: без ключів відповідь завжди 500.
+  if (!isProductImageStorageConfigured()) {
+    return NextResponse.json({ error: ERRORS.not_configured }, { status: 500 });
   }
 
   const formData = await request.formData();
@@ -38,28 +26,16 @@ export async function POST(request: Request) {
   if (!(file instanceof File)) {
     return NextResponse.json({ error: "Файл не знайдено" }, { status: 400 });
   }
-  const extension = EXTENSION_BY_MIME.get(file.type);
-  if (!extension) {
-    return NextResponse.json(
-      { error: "Підтримуються фото у форматі JPG, PNG або WebP" },
-      { status: 400 }
-    );
-  }
-  if (file.size > MAX_FILE_SIZE) {
-    return NextResponse.json({ error: "Файл більший за 5 МБ" }, { status: 400 });
-  }
 
-  const path = `${crypto.randomUUID()}.${extension}`;
+  const result = await uploadProductImage({ body: file, contentType: file.type });
 
-  const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
-    contentType: file.type,
-    upsert: false,
-  });
-
-  if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+  if (!result.ok) {
+    if (result.reason === "storage") {
+      return NextResponse.json({ error: result.message }, { status: 500 });
+    }
+    const status = result.reason === "not_configured" ? 500 : 400;
+    return NextResponse.json({ error: ERRORS[result.reason] }, { status });
   }
 
-  const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
-  return NextResponse.json({ url: data.publicUrl });
+  return NextResponse.json({ url: result.url });
 }
