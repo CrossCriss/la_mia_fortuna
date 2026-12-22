@@ -40,7 +40,7 @@ describe("formatOrderEmail", () => {
 
   it("підпис оплати для накладеного платежу і картки", () => {
     const cod = formatOrderEmail(makeOrder());
-    expect(cod.text).toContain("Накладений платіж (оплата при отриманні у відділенні Нової Пошти)");
+    expect(cod.text).toContain("Накладений платіж (передоплата від 300 грн, решта при отриманні у відділенні Нової Пошти)");
     const card = formatOrderEmail(makeOrder({ paymentMethod: "ONLINE_CARD" }));
     expect(card.text).toContain("Оплата карткою онлайн");
     expect(card.html).toContain("Оплата карткою онлайн");
