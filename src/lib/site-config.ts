@@ -7,8 +7,12 @@ export const SITE = {
   description: "Жіноче взуття високої якості на кожен сезон. Широкий асортимент, 15 років досвіду.",
   phoneDisplay: "066 790 10 44",
   phoneHref: "tel:+380667901044",
+  // Другий контактний номер (той самий, що в Telegram-акаунті магазину).
+  phoneAltDisplay: "063 804 38 68",
+  phoneAltHref: "tel:+380638043868",
   viberUrl: "viber://chat?number=%2B380667901044",
-  telegramUrl: "https://t.me/+380667901044",
+  telegramUrl: "https://t.me/lamiafortunashoes",
+  telegramHandle: "@lamiafortunashoes",
   instagramUrl: "https://www.instagram.com/la_mia_fortuna_shoes",
   instagramHandle: "@la_mia_fortuna_shoes",
   // Реквізити продавця (ФОП клієнтки).

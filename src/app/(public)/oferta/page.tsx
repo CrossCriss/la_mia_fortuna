@@ -237,8 +237,18 @@ export default function OfertaPage() {
               <dd className="inline">{seller.email}</dd>
             </div>
             <div>
-              <dt className="inline font-medium text-neutral-900">Телефон (Viber, Telegram): </dt>
-              <dd className="inline">{SITE.phoneDisplay}</dd>
+              <dt className="inline font-medium text-neutral-900">Телефон (Viber): </dt>
+              <dd className="inline">
+                {SITE.phoneDisplay}, {SITE.phoneAltDisplay}
+              </dd>
+            </div>
+            <div>
+              <dt className="inline font-medium text-neutral-900">Telegram: </dt>
+              <dd className="inline">
+                <a href={SITE.telegramUrl} target="_blank" rel="noopener noreferrer" className="underline">
+                  {SITE.telegramHandle}
+                </a>
+              </dd>
             </div>
           </dl>
         </section>

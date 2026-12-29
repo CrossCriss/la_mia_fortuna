@@ -184,8 +184,8 @@ export default function PrivacyPage() {
             або до суду.
           </p>
           <p className="mt-2">
-            Щоб скористатися цими правами, напишіть продавцю на email {seller.email} або у Viber
-            чи Telegram: {SITE.phoneDisplay}.
+            Щоб скористатися цими правами, напишіть продавцю на email {seller.email}, у Viber:{" "}
+            {SITE.phoneDisplay} або в Telegram: {SITE.telegramHandle}.
           </p>
         </section>
 

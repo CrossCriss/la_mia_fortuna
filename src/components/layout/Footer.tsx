@@ -43,7 +43,9 @@ export async function Footer() {
     {
       title: "Контакти",
       links: [
-        { href: SITE.phoneHref, label: `Viber, Telegram: ${SITE.phoneDisplay}` },
+        { href: SITE.phoneHref, label: `Viber: ${SITE.phoneDisplay}` },
+        { href: SITE.phoneAltHref, label: `Телефон: ${SITE.phoneAltDisplay}` },
+        { href: SITE.telegramUrl, label: `Telegram: ${SITE.telegramHandle}` },
         { href: SITE.instagramUrl, label: `Instagram: ${SITE.instagramHandle}` },
       ],
     },

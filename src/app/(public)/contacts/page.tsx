@@ -19,8 +19,25 @@ export default function ContactsPage() {
       <h1 className="font-display text-[36px] font-semibold text-ink">Контакти</h1>
       <dl className="space-y-3 text-sm text-ink-soft">
         <div>
-          <dt className="font-medium text-ink">Viber, Telegram</dt>
-          <dd>{SITE.phoneDisplay}</dd>
+          <dt className="font-medium text-ink">Viber, телефон</dt>
+          <dd>
+            <a href={SITE.phoneHref} className="underline">
+              {SITE.phoneDisplay}
+            </a>
+          </dd>
+          <dd>
+            <a href={SITE.phoneAltHref} className="underline">
+              {SITE.phoneAltDisplay}
+            </a>
+          </dd>
+        </div>
+        <div>
+          <dt className="font-medium text-ink">Telegram</dt>
+          <dd>
+            <a href={SITE.telegramUrl} target="_blank" rel="noopener noreferrer" className="underline">
+              {SITE.telegramHandle}
+            </a>
+          </dd>
         </div>
         <div>
           <dt className="font-medium text-ink">Instagram</dt>
